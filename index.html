@@ -1,24 +1,486 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نواقص المحل</title>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>نواقص محل أبو جاد</title>
+
 <style>
-body{margin:0;background:#f3f7f4;font-family:Arial,sans-serif;color:#18221d}.wrap{max-width:650px;margin:auto;padding:18px 14px}.box{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 5px 20px #0001}header{background:#10964b;color:#fff;border-radius:22px;padding:22px;margin-bottom:14px}h1{margin:0 0 5px}.add{display:flex;gap:8px}.add input,.qty,.settings input{padding:12px;border:1px solid #d5ded8;border-radius:11px;font-size:16px}.add input{flex:1}button{border:0;border-radius:11px;padding:12px;font-weight:bold;cursor:pointer}.add button,.send{background:#10964b;color:#fff}.item{display:flex;align-items:center;gap:9px;border:1px solid #e1e8e3;border-radius:14px;padding:10px;margin:8px 0}.item input[type=checkbox]{width:20px;height:20px;accent-color:#10964b}.name{flex:1;font-size:17px}.qty{width:55px;padding:8px;text-align:center}.edit{background:#eef3ef}.del{background:#fff0f0;color:#b42318}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.clear{background:#eef3ef}.settings{display:none;margin-top:10px;gap:8px}.settings.show{display:flex}.settings input{flex:1}@media(max-width:430px){.add,.settings{flex-direction:column}.actions{grid-template-columns:1fr}}
-</style></head><body><div class="wrap">
-<header><h1>🛒 نواقص المحل</h1><div>أضف الأصناف وحدد الكمية وابعتها لصاحب المحل.</div></header>
-<div class="box"><h3>➕ إضافة صنف</h3><div class="add"><input id="new" placeholder="مثال: سكر 1 كيلو"><button onclick="add()">إضافة</button></div></div>
-<div class="box"><h3>📋 الأصناف</h3><div id="list"></div></div>
-<div class="box"><div class="actions"><button class="send" onclick="send()">📲 إرسال على واتساب</button><button class="clear" onclick="clearSel()">مسح الاختيارات</button></div>
-<button class="clear" style="width:100%;margin-top:8px" onclick="settings()">⚙️ إعدادات رقم المحل</button><div id="set" class="settings"><input id="phone" placeholder="رقم واتساب صاحب المحل"><button onclick="savePhone()">حفظ</button></div></div>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    background:#f3f7f4;
+    font-family:Arial,sans-serif;
+    color:#18221d;
+}
+
+.wrap{
+    max-width:650px;
+    margin:auto;
+    padding:18px 14px;
+}
+
+header{
+    background:#119c4d;
+    color:white;
+    padding:25px 20px;
+    border-radius:22px;
+    text-align:center;
+    margin-bottom:18px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+header h1{
+    margin:0 0 8px;
+    font-size:32px;
+}
+
+.manager{
+    font-size:18px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+header p{
+    margin:0;
+    font-size:15px;
+}
+
+.box{
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    margin-bottom:16px;
+    box-shadow:0 5px 15px rgba(0,0,0,.06);
+}
+
+.box h2{
+    margin-top:0;
+    font-size:20px;
+}
+
+.add{
+    display:flex;
+    gap:10px;
+}
+
+input[type="text"]{
+    flex:1;
+    padding:14px;
+    border:1px solid #d6ddd8;
+    border-radius:12px;
+    font-size:16px;
+    outline:none;
+}
+
+input:focus{
+    border-color:#119c4d;
+}
+
+button{
+    border:none;
+    border-radius:12px;
+    padding:12px 18px;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.add button,
+.send{
+    background:#119c4d;
+    color:white;
+}
+
+.item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px;
+    border-bottom:1px solid #eee;
+}
+
+.item:last-child{
+    border-bottom:none;
+}
+
+.item input{
+    width:18px;
+    height:18px;
+}
+
+.name{
+    flex:1;
+    font-size:16px;
+}
+
+.edit{
+    background:#eee;
+}
+
+.delete{
+    background:#ffdddd;
+    color:#a00000;
+}
+
+.actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.actions button{
+    width:100%;
+}
+
+.clear{
+    background:#edf2ef;
+    color:#18221d;
+    width:100%;
+    margin-top:10px;
+}
+
+.empty{
+    text-align:center;
+    color:#777;
+    padding:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header>
+    <h1>🛒 محل أبو جاد</h1>
+
+    <div class="manager">
+        تحت إدارة المهندس أحمد جاد
+    </div>
+
+    <p>
+        أضف الأصناف وحدد الكمية وابعتها لصاحب المحل
+    </p>
+</header>
+
+
+<div class="box">
+
+    <h2>➕ إضافة صنف</h2>
+
+    <div class="add">
+
+        <input
+            type="text"
+            id="new"
+            placeholder="مثال: سكر 1 كيلو"
+        >
+
+        <button onclick="addItem()">
+            إضافة
+        </button>
+
+    </div>
+
 </div>
+
+
+<div class="box">
+
+    <h2>📋 الأصناف</h2>
+
+    <div id="list"></div>
+
+</div>
+
+
+<div class="box">
+
+    <div class="actions">
+
+        <button class="send" onclick="send()">
+            📱 إرسال على واتساب
+        </button>
+
+        <button onclick="clearSelected()">
+            مسح الاختيارات
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+
 <script>
-let items=JSON.parse(localStorage.getItem('items')||'null')||['زبدة صغيرة','مكرونة أقلام','بسكوت فيري','تذاكر شامبو صغير'];let phone=localStorage.getItem('phone')||'201553131341';
-function save(){localStorage.setItem('items',JSON.stringify(items))}
-function render(){list.innerHTML=items.length?items.map((x,i)=>`<div class="item"><input type="checkbox" class="c"><span class="name">${esc(x)}</span><input class="qty" type="number" min="1" value="1"><button class="edit" onclick="edit(${i})">✏️</button><button class="del" onclick="del(${i})">🗑️</button></div>`).join(''):'لا توجد أصناف.'}
-function esc(x){return x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]) )}
-function add(){let x=new.value.trim();if(!x)return alert('اكتب اسم الصنف.');if(items.includes(x))return alert('الصنف موجود بالفعل.');items.push(x);save();new.value='';render()}
-function edit(i){let x=prompt('اسم الصنف:',items[i]);if(x&&x.trim()){items[i]=x.trim();save();render()}}
-function del(i){if(confirm('حذف الصنف؟')){items.splice(i,1);save();render()}}
-function clearSel(){document.querySelectorAll('.c').forEach(x=>x.checked=false)}
-function settings(){set.classList.toggle('show');phone.value=phone}
-function savePhone(){let p=phone.value.replace(/\D/g,'');if(p.startsWith('0'))p='20'+p.slice(1);if(!p)return alert('اكتب رقم صحيح.');phone=p;localStorage.setItem('phone',p);alert('تم حفظ الرقم.')}
-function send(){let rows=[...document.querySelectorAll('.item')].filter(r=>r.querySelector('.c').checked);if(!rows.length)return alert('اختار النواقص أولاً.');let m='🛒 *طلب نواقص المحل*\n\n';rows.forEach((r,i)=>m+=`${i+1}. ${r.querySelector('.name').textContent} — الكمية: ${r.querySelector('.qty').value||1}\n`);m+='\nمن فضلك توفير الأصناف المطلوبة. 🙏';window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(m),'_blank')}
+
+/* رقم المحل ثابت ولا يمكن تغييره */
+const PHONE = "201553131341";
+
+
+/* الأصناف */
+let items =
+    JSON.parse(localStorage.getItem("items") || "null")
+    ||
+    [
+        "سكر",
+        "أرز",
+        "مكرونة",
+        "بسكويت",
+        "شاي"
+    ];
+
+
+/* حفظ الأصناف */
+function save(){
+
+    localStorage.setItem(
+        "items",
+        JSON.stringify(items)
+    );
+
+}
+
+
+/* عرض الأصناف */
+function render(){
+
+    const list =
+        document.getElementById("list");
+
+    if(items.length === 0){
+
+        list.innerHTML =
+            '<div class="empty">لا توجد أصناف حاليًا</div>';
+
+        return;
+    }
+
+
+    list.innerHTML =
+        items.map(function(item,index){
+
+            return `
+                <div class="item">
+
+                    <input
+                        type="checkbox"
+                        class="check"
+                    >
+
+                    <span class="name">
+                        ${escapeHTML(item)}
+                    </span>
+
+                    <button
+                        class="edit"
+                        onclick="editItem(${index})"
+                    >
+                        ✏️
+                    </button>
+
+                    <button
+                        class="delete"
+                        onclick="deleteItem(${index})"
+                    >
+                        🗑️
+                    </button>
+
+                </div>
+            `;
+
+        }).join("");
+
+}
+
+
+/* حماية النص */
+function escapeHTML(text){
+
+    return text
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+
+}
+
+
+/* إضافة صنف */
+function addItem(){
+
+    const input =
+        document.getElementById("new");
+
+    const value =
+        input.value.trim();
+
+
+    if(!value){
+
+        alert("اكتب اسم الصنف أولاً");
+
+        return;
+    }
+
+
+    if(items.includes(value)){
+
+        alert("الصنف موجود بالفعل");
+
+        return;
+    }
+
+
+    items.push(value);
+
+    save();
+
+    render();
+
+    input.value="";
+
+    input.focus();
+
+}
+
+
+/* تعديل صنف */
+function editItem(index){
+
+    const newName =
+        prompt(
+            "اكتب اسم الصنف الجديد:",
+            items[index]
+        );
+
+
+    if(
+        newName !== null &&
+        newName.trim() !== ""
+    ){
+
+        items[index] =
+            newName.trim();
+
+        save();
+
+        render();
+
+    }
+
+}
+
+
+/* حذف صنف */
+function deleteItem(index){
+
+    if(
+        confirm(
+            "هل تريد حذف الصنف: " +
+            items[index] +
+            " ؟"
+        )
+    ){
+
+        items.splice(index,1);
+
+        save();
+
+        render();
+
+    }
+
+}
+
+
+/* مسح الاختيارات */
+function clearSelected(){
+
+    document
+        .querySelectorAll(".check")
+        .forEach(function(check){
+
+            check.checked=false;
+
+        });
+
+}
+
+
+/* إرسال الطلب */
+function send(){
+
+    const rows =
+        [
+            ...document.querySelectorAll(".item")
+        ]
+        .filter(function(row){
+
+            return row
+                .querySelector(".check")
+                .checked;
+
+        });
+
+
+    if(rows.length === 0){
+
+        alert("حدد صنف واحد على الأقل");
+
+        return;
+    }
+
+
+    let message =
+        "🛒 طلب نواقص محل أبو جاد\n" +
+        "تحت إدارة المهندس أحمد جاد\n\n";
+
+
+    rows.forEach(function(row,index){
+
+        const name =
+            row
+            .querySelector(".name")
+            .textContent
+            .trim();
+
+
+        message +=
+            (index + 1) +
+            "- " +
+            name +
+            "\n";
+
+    });
+
+
+    const whatsappURL =
+        "https://wa.me/" +
+        PHONE +
+        "?text=" +
+        encodeURIComponent(message);
+
+
+    window.open(
+        whatsappURL,
+        "_blank"
+    );
+
+}
+
+
+/* تشغيل الموقع */
 render();
-</script></body></html>
+
+</script>
+
+</body>
+</html>
